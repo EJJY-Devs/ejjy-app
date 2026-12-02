@@ -4,6 +4,7 @@ import { IListRequest } from 'services/interfaces';
 interface List extends IListRequest {
 	branch_id?: number;
 	sales_time_range?: string;
+	with_session_sales?: boolean;
 }
 
 const service = {

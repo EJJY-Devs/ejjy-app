@@ -1,18 +1,24 @@
-import { Col, Row, Statistic, Table } from 'antd';
+import { Col, Row, Statistic, Table, Typography } from 'antd';
 import { ColumnsType } from 'antd/lib/table/interface';
 import { RequestErrors } from 'components';
+import { getFullName } from 'ejjy-global';
 import { MAX_PAGE_SIZE, refetchOptions, timeRangeTypes } from 'global';
 import { useBranchMachines, useQueryParams } from 'hooks';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { convertIntoArray, formatInPeso } from 'utils';
+import {
+	convertIntoArray,
+	formatDateTimeShortMonth,
+	formatInPeso,
+	formatTimeRange,
+} from 'utils';
 
 const columns: ColumnsType = [
 	{
 		title: 'Machine Name',
 		dataIndex: 'machineName',
 		fixed: 'left',
-		width: 180,
+		width: 260,
 	},
 	{ title: 'Payments Received', dataIndex: 'paymentReceived', width: 150 },
 	{ title: 'Opening Fund', dataIndex: 'openingFund', width: 150 },
@@ -42,6 +48,36 @@ const summaryInitialValues = {
 	grossSales: 0,
 };
 
+// Maps a `sales` object (of a branch machine or one of its sessions) to the
+// table's sales columns.
+const getSalesCells = (sales) => ({
+	paymentReceived: formatInPeso(Number(sales.total_payments_received)),
+	openingFund: formatInPeso(sales.opening_fund),
+	cashIn: formatInPeso(sales.cash_in),
+	cashOut: formatInPeso(sales.cash_out),
+	cashCollection: formatInPeso(sales.cash_collection),
+	cashOnHand: formatInPeso(sales.cash_on_hand),
+	cashInvoice: formatInPeso(sales.total_cash_sales_payments),
+	chargeInvoice: formatInPeso(sales.total_charge_sales_payments),
+	grossSales: formatInPeso(sales.gross_sales),
+	returns: formatInPeso(sales.returns),
+	voidedTransactions: formatInPeso(sales.voided_total),
+	discounts: formatInPeso(sales.discount),
+	vatAmount: formatInPeso(sales.vat_amount),
+	netSales: formatInPeso(sales.net_sales),
+});
+
+const renderSessionName = (session) => (
+	<>
+		<div>{getFullName(session.user)}</div>
+		<Typography.Text type="secondary">
+			{session.datetime_ended
+				? formatTimeRange(session.datetime_started, session.datetime_ended)
+				: `${formatDateTimeShortMonth(session.datetime_started)} – Ongoing`}
+		</Typography.Text>
+	</>
+);
+
 interface Props {
 	branchId: any;
 }
@@ -63,6 +99,7 @@ export const BranchSales = ({ branchId }: Props) => {
 			branchId,
 			pageSize: MAX_PAGE_SIZE,
 			salesTimeRange: params.timeRange || timeRangeTypes.DAILY,
+			withSessionSales: true,
 		},
 		options: {
 			enabled: !!branchId,
@@ -91,29 +128,21 @@ export const BranchSales = ({ branchId }: Props) => {
 			);
 			newSummary.grossSales += Number(branchMachine.sales.gross_sales);
 
+			// Expandable into one row per cashiering session. An API without
+			// session sales omits `sessions`, so the row is not expandable.
+			const sessions = branchMachine.sales.sessions || [];
+
 			return {
 				key: branchMachine.id,
 				machineName: branchMachine.name,
-				paymentReceived: formatInPeso(
-					Number(branchMachine.sales.total_payments_received),
-				),
-				openingFund: formatInPeso(branchMachine.sales.opening_fund),
-				cashIn: formatInPeso(branchMachine.sales.cash_in),
-				cashOut: formatInPeso(branchMachine.sales.cash_out),
-				cashCollection: formatInPeso(branchMachine.sales.cash_collection),
-				cashOnHand: formatInPeso(branchMachine.sales.cash_on_hand),
-				cashInvoice: formatInPeso(
-					branchMachine.sales.total_cash_sales_payments,
-				),
-				chargeInvoice: formatInPeso(
-					branchMachine.sales.total_charge_sales_payments,
-				),
-				grossSales: formatInPeso(branchMachine.sales.gross_sales),
-				returns: formatInPeso(branchMachine.sales.returns),
-				voidedTransactions: formatInPeso(branchMachine.sales.voided_total),
-				discounts: formatInPeso(branchMachine.sales.discount),
-				vatAmount: formatInPeso(branchMachine.sales.vat_amount),
-				netSales: formatInPeso(branchMachine.sales.net_sales),
+				...getSalesCells(branchMachine.sales),
+				children: sessions.length
+					? sessions.map((session) => ({
+							key: `session-${session.id}`,
+							machineName: renderSessionName(session),
+							...getSalesCells(session),
+					  }))
+					: undefined,
 			};
 		});
 

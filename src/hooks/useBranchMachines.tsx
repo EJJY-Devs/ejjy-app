@@ -13,6 +13,7 @@ const useBranchMachines = ({ params, options }: Query = {}) =>
 			params?.page,
 			params?.pageSize,
 			params?.salesTimeRange,
+			params?.withSessionSales,
 		],
 		() => {
 			return wrapServiceWithCatch(
@@ -22,6 +23,7 @@ const useBranchMachines = ({ params, options }: Query = {}) =>
 						page: params?.page || DEFAULT_PAGE,
 						page_size: params?.pageSize || DEFAULT_PAGE_SIZE,
 						sales_time_range: params?.salesTimeRange,
+						with_session_sales: params?.withSessionSales,
 					},
 					getReportsApiUrl(),
 				),

@@ -14,7 +14,6 @@ import {
 	Select,
 	Space,
 	Table,
-	Tag,
 	Tooltip,
 } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
@@ -44,13 +43,7 @@ import _ from 'lodash';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useUserStore } from 'stores';
-import {
-	convertIntoArray,
-	formatDate,
-	getAccountTypeName,
-	getAppType,
-	getId,
-} from 'utils';
+import { convertIntoArray, getAppType, getId } from 'utils';
 
 interface Props {
 	disabled: boolean;
@@ -104,21 +97,6 @@ export const TabAccounts = ({ disabled }: Props) => {
 			)
 				? account.business_name
 				: null,
-			type: getAccountTypeName(account.type),
-			taxType: [accountTypes.PERSONAL, accountTypes.CORPORATE].includes(
-				account.type,
-			)
-				? account.tax_type
-				: null,
-			homeAddress: account.home_address,
-			businessAddress: account.business_address,
-			contactNumber: account.contact_number,
-			datetimeCreated: formatDate(account.datetime_created),
-			isPointSystemEligible: account.is_point_system_eligible ? (
-				<Tag color="green">Yes</Tag>
-			) : (
-				<Tag color="red">No</Tag>
-			),
 			actions: (
 				<Space>
 					<Tooltip title="Edit">
@@ -187,21 +165,11 @@ export const TabAccounts = ({ disabled }: Props) => {
 	}, [accounts, disabled, isActivating, isDeactivating]);
 
 	const getColumns = useCallback(() => {
+		// Other account details are shown on the account page (client code link).
 		const columns: ColumnsType = [
 			{ title: 'Client Code', dataIndex: 'clientCode' },
 			{ title: 'Name', dataIndex: 'name' },
 			{ title: 'Business / Agency Name', dataIndex: 'businessName' },
-			{ title: 'Type', dataIndex: 'type' },
-			{ title: 'Tax Type', dataIndex: 'taxType' },
-			{ title: 'Address (Home)', dataIndex: 'homeAddress' },
-			{ title: 'Address (Business)', dataIndex: 'businessAddress' },
-			{ title: 'Contact #', dataIndex: 'contactNumber' },
-			{ title: 'Date of Registration', dataIndex: 'datetimeCreated' },
-			{
-				title: 'Loyalty Membership',
-				dataIndex: 'isPointSystemEligible',
-				align: 'center',
-			},
 		];
 
 		if (getAppType() === appTypes.HEAD_OFFICE) {

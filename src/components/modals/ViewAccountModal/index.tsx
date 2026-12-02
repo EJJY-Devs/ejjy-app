@@ -115,7 +115,7 @@ export const ViewAccountModal = ({ account, onClose }: Props) => {
 					{account.home_address}
 				</Descriptions.Item>
 
-				<Descriptions.Item label="Loyalty Membership">
+				<Descriptions.Item label="Patronage Program">
 					{account.is_point_system_eligible ? (
 						<Tag color="green">Yes</Tag>
 					) : (

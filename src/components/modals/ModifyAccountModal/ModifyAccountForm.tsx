@@ -112,7 +112,7 @@ export const ModifyAccountForm = ({
 				gender: Yup.string().required().label('Gender'),
 				isPointSystemEligible: Yup.boolean()
 					.required()
-					.label('Loyalty Membership'),
+					.label('Patronage Program'),
 
 				civilStatus: getEmployeeSchema('Civil Status'),
 				nationality: getEmployeeSchema('Nationality'),
@@ -570,7 +570,7 @@ export const ModifyAccountForm = ({
 						</Col>
 						{values.type !== accountTypes.EMPLOYEE && (
 							<Col span={24}>
-								<Label label="Loyalty Membership" spacing />
+								<Label label="Patronage Program" spacing />
 								<Radio.Group
 									options={[
 										{ label: 'Yes', value: true },

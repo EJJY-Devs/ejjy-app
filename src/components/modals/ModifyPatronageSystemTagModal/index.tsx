@@ -33,10 +33,10 @@ export const ModifyPatronageSystemTagModal = ({
 				...formData,
 				id: getId(patronageSystemTag),
 			});
-			message.success('Patronage system tag was edited successfully');
+			message.success('Patronage program tag was edited successfully');
 		} else {
 			await createPatronageSystemTag(formData);
-			message.success('Patronage system tag was created successfully');
+			message.success('Patronage program tag was created successfully');
 		}
 
 		onClose();
@@ -47,7 +47,7 @@ export const ModifyPatronageSystemTagModal = ({
 			footer={null}
 			title={`${
 				patronageSystemTag ? '[Edit]' : '[Create]'
-			} Patronage System Tag`}
+			} Patronage Program Tag`}
 			centered
 			closable
 			visible

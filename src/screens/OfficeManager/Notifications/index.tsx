@@ -12,21 +12,18 @@ import {
 } from 'hooks';
 import _ from 'lodash';
 import React from 'react';
-import shallow from 'zustand/shallow';
 import { TabSalesTracker } from 'screens/Shared/Notifications/components/TabSalesTracker';
 import { TabBranchProducts } from 'screens/Shared/Notifications/components/TabBranchProducts';
 import { TabPurchaseCostNotifications } from 'screens/Shared/Notifications/components/TabPurchaseCostNotifications';
 import { TabPurchaseOrderQtyNotifications } from 'screens/Shared/Notifications/components/TabPurchaseOrderQtyNotifications';
 import { TabVoidedTransactions } from 'screens/Shared/Notifications/components/TabVoidedTransactions';
 import { MAX_PAGE_SIZE } from 'global';
-import { TabBranchStatus } from './components/TabBranchStatus';
 import { TabDTR } from './components/TabDTR';
 import { TabProductPricesSyncing } from './components/TabProductPricesSyncing';
 import { useNotificationStore } from './stores/useNotificationStore';
 
 const tabs = {
 	DTR: 'DTR',
-	BRANCH_CONNECTIVITY: 'Branch Connectivity',
 	BRANCH_PRODUCTS: 'Branch Products',
 	PRODUCT_PRICES_SYNCING: 'Product Prices Syncing',
 	PURCHASE_COST_CHANGES: 'Purchase Cost Changes',
@@ -41,13 +38,7 @@ export const Notifications = () => {
 		params: { tab = tabs.DTR },
 		setQueryParams,
 	} = useQueryParams();
-	const { connectivityCount, dtrCount } = useNotificationStore(
-		(state: any) => ({
-			connectivityCount: state.connectivityCount,
-			dtrCount: state.dtrCount,
-		}),
-		shallow,
-	);
+	const dtrCount = useNotificationStore((state: any) => state.dtrCount);
 	const {
 		data: { total: branchProductsCount },
 	} = useBranchProducts({
@@ -123,20 +114,6 @@ export const Notifications = () => {
 						}
 					>
 						<TabBranchProducts />
-					</Tabs.TabPane>
-
-					<Tabs.TabPane
-						key={tabs.BRANCH_CONNECTIVITY}
-						tab={
-							<Space align="center">
-								<span>{tabs.BRANCH_CONNECTIVITY}</span>
-								{connectivityCount > 0 && (
-									<Badge count={connectivityCount} overflowCount={999} />
-								)}
-							</Space>
-						}
-					>
-						<TabBranchStatus />
 					</Tabs.TabPane>
 
 					<Tabs.TabPane

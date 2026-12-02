@@ -1,5 +1,5 @@
-import { QrcodeOutlined } from '@ant-design/icons';
-import { Avatar, Button, Descriptions, Tag, Divider, Card } from 'antd';
+import { IdcardOutlined, QrcodeOutlined } from '@ant-design/icons';
+import { Avatar, Button, Descriptions, Tag, Divider, Card, Space } from 'antd';
 import { getFullName, printEmployeeCode } from 'ejjy-global';
 import { accountTypes } from 'global';
 import { usePdfPreviewModal } from 'hooks';
@@ -18,9 +18,12 @@ export const AccountDetails = ({ account }: Props) => {
 	// STATES
 	const [html, setHtml] = useState('');
 	const [isPrinting, setIsPrinting] = useState(false);
+	const [printTitle, setPrintTitle] = useState<string | null>(null);
 
 	// VARIABLES
 	const employers = [accountTypes.CORPORATE, accountTypes.GOVERNMENT];
+	const isEmployee = account.type === accountTypes.EMPLOYEE;
+	const isPatronageMember = !!account.is_point_system_eligible;
 
 	// METHODS
 	const getBarcode = async (id) => {
@@ -33,17 +36,21 @@ export const AccountDetails = ({ account }: Props) => {
 
 	// Show the generated PDF in an in-app dialog instead of a new tab/window.
 	const { showPreview, pdfPreviewModal } = usePdfPreviewModal({
-		title: 'Employee Code',
+		title: printTitle || 'Employee Code',
 	});
 
-	const handlePrintEmployeeCode = async (employee) => {
+	// Employee codes and suki cards are the same card: the client code as a
+	// barcode and QR code. The cashier reads it as an account because the
+	// code contains a dash (YYMMDD-HHMMSS).
+	const handlePrintCode = async (title: string) => {
 		setIsPrinting(true);
+		setPrintTitle(title);
 
-		const id = _.toString(employee.account_code);
+		const id = _.toString(account.account_code);
 		const barcode = await getBarcode(id);
 		const qrCode = await getQrCode(id);
 
-		const dataHtml = printEmployeeCode(getFullName(employee), barcode, qrCode);
+		const dataHtml = printEmployeeCode(getFullName(account), barcode, qrCode);
 
 		// eslint-disable-next-line new-cap
 		const pdf = new jsPDF({
@@ -158,24 +165,40 @@ export const AccountDetails = ({ account }: Props) => {
 					{account.home_address}
 				</Descriptions.Item>
 
-				<Descriptions.Item label="Loyalty Membership">
-					{account.is_point_system_eligible ? (
+				<Descriptions.Item label="Patronage Program">
+					{isPatronageMember ? (
 						<Tag color="green">Yes</Tag>
 					) : (
 						<Tag color="red">No</Tag>
 					)}
 				</Descriptions.Item>
 
-				{account.type === accountTypes.EMPLOYEE && (
+				{(isEmployee || isPatronageMember) && (
 					<Descriptions.Item label="Actions">
-						<Button
-							icon={<QrcodeOutlined />}
-							loading={isPrinting}
-							type="primary"
-							onClick={() => handlePrintEmployeeCode(account)}
-						>
-							Print Employee Code
-						</Button>
+						<Space wrap>
+							{isEmployee && (
+								<Button
+									disabled={isPrinting}
+									icon={<QrcodeOutlined />}
+									loading={isPrinting && printTitle === 'Employee Code'}
+									type="primary"
+									onClick={() => handlePrintCode('Employee Code')}
+								>
+									Print Employee Code
+								</Button>
+							)}
+							{isPatronageMember && (
+								<Button
+									disabled={isPrinting}
+									icon={<IdcardOutlined />}
+									loading={isPrinting && printTitle === 'Suki Card'}
+									type="primary"
+									onClick={() => handlePrintCode('Suki Card')}
+								>
+									Print Suki Card
+								</Button>
+							)}
+						</Space>
 					</Descriptions.Item>
 				)}
 			</Descriptions>

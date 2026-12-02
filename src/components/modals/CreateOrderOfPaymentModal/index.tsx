@@ -6,7 +6,7 @@ import {
 	FormInputLabel,
 	Label,
 } from 'components/elements';
-import { filterOption, getFullName, Transaction } from 'ejjy-global';
+import { filterOption, Transaction } from 'ejjy-global';
 import {
 	AuthorizationModal,
 	Props as AuthorizationModalProps,
@@ -23,6 +23,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
 	convertIntoArray,
 	formatInPeso,
+	getAccountLabel,
 	getLocalBranchId,
 	getLocalApiUrl,
 } from 'utils';
@@ -231,7 +232,7 @@ export const CreateOrderOfPaymentForm = ({
 						<Col span={24}>
 							<Label label="Payor" spacing />
 							{payor ? (
-								<Input value={getFullName(payor.account)} disabled />
+								<Input value={getAccountLabel(payor.account)} disabled />
 							) : (
 								<Select
 									className="w-100"
@@ -248,7 +249,7 @@ export const CreateOrderOfPaymentForm = ({
 								>
 									{accounts.map((account) => (
 										<Select.Option key={account.id} value={account.id}>
-											{getFullName(account)}
+											{getAccountLabel(account)}
 										</Select.Option>
 									))}
 								</Select>

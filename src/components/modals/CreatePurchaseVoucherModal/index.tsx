@@ -13,7 +13,7 @@ import * as Yup from 'yup';
 import React, { useMemo } from 'react';
 import { accountTypes, MAX_PAGE_SIZE } from 'global';
 import useAccounts from 'hooks/useAccounts';
-import { getSupplierLabel } from 'screens/Shared/Accounts/components/TabSupplierPurchases/components/SupplierTotalBalance';
+import { getAccountLabel } from 'utils';
 import { FieldError, Label } from '../../elements';
 
 type ModalProps = {
@@ -86,7 +86,7 @@ export const CreatePurchaseVoucherModal = ({
 		() =>
 			supplierAccounts.map((account: any) => ({
 				id: account.id,
-				value: getSupplierLabel(account),
+				value: getAccountLabel(account),
 			})),
 		[supplierAccounts],
 	);
@@ -95,7 +95,7 @@ export const CreatePurchaseVoucherModal = ({
 		() =>
 			supplierAccounts.map((account: any) => ({
 				value: account.id,
-				label: getSupplierLabel(account),
+				label: getAccountLabel(account),
 			})),
 		[supplierAccounts],
 	);

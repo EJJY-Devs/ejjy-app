@@ -15,8 +15,12 @@ import {
 	useQueryParams,
 } from 'hooks';
 import React, { useMemo, useState } from 'react';
-import { getSupplierLabel } from 'screens/Shared/Accounts/components/TabSupplierPurchases/components/SupplierTotalBalance';
-import { convertIntoArray, formatDateTime, formatInPeso } from 'utils';
+import {
+	convertIntoArray,
+	formatDateTime,
+	formatInPeso,
+	getAccountLabel,
+} from 'utils';
 import {
 	DisbursementVoucher,
 	ViewDisbursementVoucherModal,
@@ -135,7 +139,7 @@ export const TabSupplierDisbursementVouchers = ({
 					<Col md={12}>
 						<Statistic
 							title="Supplier"
-							value={getSupplierLabel(supplierAccount)}
+							value={getAccountLabel(supplierAccount)}
 						/>
 					</Col>
 				</Row>

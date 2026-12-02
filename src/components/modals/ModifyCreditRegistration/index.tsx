@@ -1,7 +1,6 @@
 import { Button, Col, message, Modal, Row, Select, Spin } from 'antd';
 import { RequestErrors } from 'components';
 import { FieldError, FormattedInputNumber, Label } from 'components/elements';
-import { getFullName } from 'ejjy-global';
 import { ErrorMessage, Form, Formik } from 'formik';
 import { MAX_PAGE_SIZE, SEARCH_DEBOUNCE_TIME } from 'global';
 import {
@@ -11,7 +10,7 @@ import {
 } from 'hooks';
 import { debounce } from 'lodash';
 import React, { useCallback, useState } from 'react';
-import { convertIntoArray, getId } from 'utils';
+import { convertIntoArray, getAccountLabel, getId } from 'utils';
 import * as Yup from 'yup';
 
 interface ModalProps {
@@ -159,7 +158,7 @@ export const ModifyCreditRegistrationForm = ({
 							>
 								{accounts.map((account) => (
 									<Select.Option key={getId(account)} value={getId(account)}>
-										{getFullName(account)}
+										{getAccountLabel(account)}
 									</Select.Option>
 								))}
 							</Select>

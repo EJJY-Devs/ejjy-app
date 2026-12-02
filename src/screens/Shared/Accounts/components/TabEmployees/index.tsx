@@ -42,7 +42,6 @@ import { useUserStore } from 'stores';
 import {
 	convertIntoArray,
 	formatDate,
-	getAccountTypeName,
 	getAppType,
 	getUserTypeName,
 } from 'utils';
@@ -87,11 +86,6 @@ export const TabEmployees = ({ disabled }: Props) => {
 				<Link to={`accounts/${account.id}`}>{account.account_code}</Link>
 			),
 			name: getFullName(account),
-			type: getAccountTypeName(account.type),
-			homeAddress: account.home_address,
-			businessAddress: account.business_address,
-			contactNumber: account.contact_number,
-			datetimeCreated: formatDate(account.datetime_created),
 			userStatus: account.user ? (
 				<Tag color="green">Has User</Tag>
 			) : (
@@ -150,14 +144,10 @@ export const TabEmployees = ({ disabled }: Props) => {
 	}, [accounts, disabled]);
 
 	const getColumns = useCallback(() => {
+		// Other account details are shown on the account page (client code link).
 		const columns: ColumnsType = [
 			{ title: 'Client Code', dataIndex: 'clientCode' },
 			{ title: 'Name', dataIndex: 'name' },
-			{ title: 'Type', dataIndex: 'type' },
-			{ title: 'Address (Home)', dataIndex: 'homeAddress' },
-			{ title: 'Address (Business)', dataIndex: 'businessAddress' },
-			{ title: 'Contact #', dataIndex: 'contactNumber' },
-			{ title: 'Date of Registration', dataIndex: 'datetimeCreated' },
 			{ title: 'User Status', dataIndex: 'userStatus', width: 120 },
 		];
 

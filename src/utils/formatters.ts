@@ -1,6 +1,20 @@
 import dayjs from 'dayjs';
+import { getFullName } from 'ejjy-global';
 import { EMPTY_CELL, unitOfMeasurementTypes } from 'global';
 import _ from 'lodash';
+
+// Display label for an account in search bars / selects.
+// Corporate and government accounts show as "XYZ Corporation (John J Doe)".
+export const getAccountLabel = (account) => {
+	const name = getFullName(account);
+	const businessName = account?.business_name;
+
+	if (businessName && name) {
+		return `${businessName} (${name})`;
+	}
+
+	return businessName || name;
+};
 
 export const formatDateTime = (datetime, withTimezone = true) => {
 	const dt = withTimezone ? dayjs.tz(datetime, 'GMT') : dayjs(datetime);

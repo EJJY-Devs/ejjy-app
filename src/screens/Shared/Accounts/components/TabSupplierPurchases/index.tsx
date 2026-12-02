@@ -24,16 +24,14 @@ import { ViewExpenseVoucherModal } from 'screens/Shared/Accounting/ExpenseVouche
 import {
 	convertIntoArray,
 	formatInPeso,
+	getAccountLabel,
 	getAppType,
 	getLocalBranchId,
 	formatDateTime,
 } from 'utils';
 import { CreateDisbursementVoucherModal } from './modals/CreateDisbursementVoucherModal';
 import { ViewDisbursementVoucherModal } from './modals/ViewDisbursementVoucherModal';
-import {
-	getSupplierLabel,
-	SupplierTotalBalance,
-} from './components/SupplierTotalBalance';
+import { SupplierTotalBalance } from './components/SupplierTotalBalance';
 
 type Props = {
 	onBack: () => void;
@@ -401,7 +399,7 @@ export const TabSupplierPurchases = ({ onBack }: Props) => {
 				isCreateDvModalVisible &&
 				selectedAccount && (
 					<CreateDisbursementVoucherModal
-						initialPayee={getSupplierLabel(selectedAccount)}
+						initialPayee={getAccountLabel(selectedAccount)}
 						isSubmitting={isCreatingDisbursementVoucher}
 						open={isCreateDvModalVisible}
 						supplierAccountId={selectedAccount?.['id']}

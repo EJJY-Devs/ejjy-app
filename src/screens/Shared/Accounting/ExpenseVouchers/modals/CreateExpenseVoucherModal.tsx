@@ -3,7 +3,7 @@ import { Label } from 'components/elements';
 import { accountTypes, MAX_PAGE_SIZE } from 'global';
 import { useAccounts } from 'hooks';
 import React, { useEffect, useMemo, useState } from 'react';
-import { getSupplierLabel } from 'screens/Shared/Accounts/components/TabSupplierPurchases/components/SupplierTotalBalance';
+import { getAccountLabel } from 'utils';
 
 import { Cart } from 'screens/Shared/Cart';
 
@@ -51,7 +51,7 @@ export const CreateExpenseVoucherModal = ({
 		() =>
 			supplierAccounts.map((account: any) => ({
 				value: account.id,
-				label: getSupplierLabel(account),
+				label: getAccountLabel(account),
 			})),
 		[supplierAccounts],
 	);

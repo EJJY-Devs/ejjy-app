@@ -1,17 +1,12 @@
 import { Button, Col, Modal, Row, Select, Input } from 'antd';
 import { ErrorMessage, Form, Formik } from 'formik';
 import * as Yup from 'yup';
-import {
-	filterOption,
-	getFullName,
-	ServiceType,
-	useBranches,
-} from 'ejjy-global';
+import { filterOption, ServiceType, useBranches } from 'ejjy-global';
 import React from 'react';
 
 import { useSupplierRegistrations } from 'hooks';
 import { MAX_PAGE_SIZE } from 'global';
-import { getLocalApiUrl, getLocalBranchId } from 'utils';
+import { getAccountLabel, getLocalApiUrl, getLocalBranchId } from 'utils';
 import { FieldError, Label } from '../../elements';
 
 type ModalProps = {
@@ -181,7 +176,7 @@ export const CreateRequisitionSlipModal = ({
 												const id = supplier?.id;
 												return id ? (
 													<Select.Option key={id} value={id}>
-														{getFullName(supplier.account)}
+														{getAccountLabel(supplier.account)}
 													</Select.Option>
 												) : null;
 											})}

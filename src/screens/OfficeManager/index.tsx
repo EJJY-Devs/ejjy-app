@@ -11,10 +11,7 @@ import {
 import React, { useCallback, useEffect, useState } from 'react';
 import { Redirect, Route, Switch, useLocation } from 'react-router-dom';
 import { refetchOptions } from 'global';
-import {
-	useNotificationConnectivity,
-	useNotificationDtr,
-} from 'screens/OfficeManager/Notifications/hooks';
+import { useNotificationDtr } from 'screens/OfficeManager/Notifications/hooks';
 import { useNotificationStore } from 'screens/OfficeManager/Notifications/stores/useNotificationStore';
 import { useLogsStore } from 'screens/OfficeManager/Logs/stores/useLogsStore';
 import { Accounts } from 'screens/Shared/Accounts';
@@ -57,7 +54,6 @@ const OfficeManager = () => {
 	const { pathname } = useLocation();
 	const isAccounting = pathname.startsWith('/office-manager/accounting');
 
-	useNotificationConnectivity();
 	useNotificationDtr();
 	useUploadData({
 		params: { isBackOffice: false },
@@ -67,13 +63,7 @@ const OfficeManager = () => {
 	const [logsCount, setLogsCount] = useState(0);
 	const [notificationsCount, setNotificationsCount] = useState(0);
 
-	const { connectivityCount, dtrCount } = useNotificationStore(
-		(state: any) => ({
-			connectivityCount: state.connectivityCount,
-			dtrCount: state.dtrCount,
-		}),
-		shallow,
-	);
+	const dtrCount = useNotificationStore((state: any) => state.dtrCount);
 
 	const { cancelledTransactionsCount } = useLogsStore(
 		(state: any) => ({
@@ -128,7 +118,6 @@ const OfficeManager = () => {
 		const newNotificationsCount =
 			(salesTrackerCount > 0 ? 1 : 0) +
 			(dtrCount > 0 ? 1 : 0) +
-			(connectivityCount > 0 ? 1 : 0) +
 			(branchProductsNegativeBalanceCount > 0 ? 1 : 0) +
 			(unsyncedProductsCount > 0 ? 1 : 0) +
 			(voidedTransactionsCount > 0 ? 1 : 0) +
@@ -140,7 +129,6 @@ const OfficeManager = () => {
 	}, [
 		salesTrackerCount,
 		dtrCount,
-		connectivityCount,
 		branchProductsNegativeBalanceCount,
 		unsyncedProductsCount,
 		voidedTransactionsCount,

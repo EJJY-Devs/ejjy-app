@@ -23,6 +23,7 @@ import { ReportsPerMachine } from 'screens/Shared/Dashboard/components/ReportsPe
 import { FastMovingProductsTile } from 'screens/Shared/Dashboard/components/FastMovingProductsTile';
 import { useUserStore } from 'stores';
 import { convertIntoArray, getId } from 'utils';
+import { BranchConnectivityStatus } from './components/BranchConnectivityStatus';
 import './style.scss';
 
 const LIST_QUERY_KEY = 'HeadOfficeDashboardBranch';
@@ -173,6 +174,10 @@ export const Dashboard = () => {
 							...convertIntoArray(endBranchDayAuthorizationError?.errors),
 						]}
 					/>
+
+					<div className="px-6 pt-6">
+						<BranchConnectivityStatus branches={branches} />
+					</div>
 
 					<Tabs
 						activeKey={_.toString(currentBranchId)}

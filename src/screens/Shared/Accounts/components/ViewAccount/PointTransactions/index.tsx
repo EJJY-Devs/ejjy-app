@@ -105,7 +105,7 @@ export const PointTransactions = ({ account }: PointTransactionsProps) => {
 			<Spin spinning={isFetchingPointTransactions}>
 				<TableHeader
 					buttonName="Redeem Points"
-					title="Points Transactions"
+					title="Patronage Program Points"
 					onCreate={() => setIsRedeemModalVisible(true)}
 					onCreateDisabled={!account}
 				/>

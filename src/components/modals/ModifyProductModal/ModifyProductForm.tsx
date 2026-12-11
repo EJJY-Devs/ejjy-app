@@ -360,7 +360,7 @@ export const ModifyProductForm = ({
 						.label('PO Price'),
 					patronageSystemTagId: Yup.string()
 						.nullable()
-						.label('Patronage System Tag'),
+						.label('Patronage Program'),
 					isShownInPurchases: Yup.string().test(
 						'at-least-one-checked',
 						'Product must be shown in at least one of Purchases or Expenses.',
@@ -624,7 +624,7 @@ export const ModifyProductForm = ({
 						<Col sm={12} span={24}>
 							<Label
 								id="patronageSystemTagId"
-								label="Loyalty Program"
+								label="Patronage Program"
 								spacing
 							/>
 							<Select

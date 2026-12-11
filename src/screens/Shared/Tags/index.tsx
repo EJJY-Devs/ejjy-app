@@ -58,7 +58,7 @@ type Props = {
 
 const tabs = {
 	PRODUCT_CATEGORIES: 'Product Category',
-	PATRONAGE_SYSTEM: 'Patronage System',
+	PATRONAGE_SYSTEM: 'Patronage Program',
 	PRODUCT_GROUPS: 'Product Group',
 	PRODUCT_TYPE: 'Product Type',
 	STORAGE_TYPE: 'Storage Type',

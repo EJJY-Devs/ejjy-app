@@ -160,7 +160,7 @@ export const ViewProductModal = ({ product, onClose }: Props) => {
 				</Descriptions.Item>
 
 				{product.patronage_system_tag && (
-					<Descriptions.Item label="Patronage System Tag">
+					<Descriptions.Item label="Patronage Program">
 						{product.patronage_system_tag.name}
 					</Descriptions.Item>
 				)}

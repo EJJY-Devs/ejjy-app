@@ -63,7 +63,7 @@ export const PatronageTagsTab = () => {
 						title="Are you sure to remove this?"
 						onConfirm={async () => {
 							await deletePatronageSystemTag(getId(patronageSystemTag));
-							message.success('Patronage system tag was deleted successfully');
+							message.success('Patronage program tag was deleted successfully');
 						}}
 					>
 						<Tooltip title="Remove">
@@ -93,7 +93,7 @@ export const PatronageTagsTab = () => {
 			<Box padding>
 				{getAppType() === appTypes.HEAD_OFFICE && (
 					<TableHeader
-						buttonName="Create Patronage System Tag"
+						buttonName="Create Patronage Program Tag"
 						onCreate={() => {
 							setSelectedTag(null);
 							setIsModalVisible(true);

@@ -5,6 +5,7 @@ import {
 	APP_LOCAL_BRANCH_ID_KEY,
 	APP_HEAD_OFFICE_TYPE,
 	APP_START_NGROK,
+	APP_ONLINE_API_KEY_KEY,
 	APP_ONLINE_API_URL_KEY,
 	APP_ONLINE_BRANCH_ID_KEY,
 	APP_RECEIPT_PRINTER_FONT_FAMILY,
@@ -63,6 +64,10 @@ export const getOnlineApiUrl = () => {
 
 	return localStorage.getItem(APP_ONLINE_API_URL_KEY);
 };
+
+// Identifies this PC to the main Head Office. See configureAxios.
+export const getOnlineApiKey = () =>
+	localStorage.getItem(APP_ONLINE_API_KEY_KEY) || '';
 
 export const getGoogleApiUrl = () => {
 	if (getHeadOfficeType() === headOfficeTypes.TEST) {

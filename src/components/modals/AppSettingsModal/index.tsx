@@ -4,6 +4,7 @@ import {
 	APP_APP_TYPE_KEY,
 	APP_HEAD_OFFICE_TYPE,
 	APP_LOCAL_API_URL_KEY,
+	APP_ONLINE_API_KEY_KEY,
 	APP_ONLINE_API_URL_KEY,
 	APP_ONLINE_BRANCH_ID_KEY,
 	APP_RECEIPT_PRINTER_FONT_FAMILY,
@@ -27,6 +28,7 @@ import {
 	getAppType,
 	getHeadOfficeType,
 	getLocalApiUrl,
+	getOnlineApiKey,
 	getOnlineApiUrl,
 	getOnlineBranchId,
 	getStartNgrok,
@@ -50,6 +52,7 @@ export const AppSettingsModal = ({ onSuccess, onClose }: Props) => {
 	const { setAppType, setHeadOfficeType, setStartNgrok } = useAppType();
 	const [localApiUrl] = useState(getLocalApiUrl() || '');
 	const [onlineApiUrl, setOnlineApiUrl] = useState(getOnlineApiUrl() || '');
+	const [onlineApiKey, setOnlineApiKey] = useState(getOnlineApiKey());
 	const [isReady, setIsReady] = useState(!ipcRenderer);
 
 	useEffect(() => {
@@ -78,6 +81,11 @@ export const AppSettingsModal = ({ onSuccess, onClose }: Props) => {
 					setOnlineApiUrl(backendOnlineApiUrl);
 					localStorage.setItem(APP_ONLINE_API_URL_KEY, backendOnlineApiUrl);
 				}
+
+				if (config.ONLINE_API_KEY && !getOnlineApiKey()) {
+					setOnlineApiKey(config.ONLINE_API_KEY);
+					localStorage.setItem(APP_ONLINE_API_KEY_KEY, config.ONLINE_API_KEY);
+				}
 			} catch (e) {
 				// no-op: fallback remains localStorage values
 			} finally {
@@ -98,10 +106,11 @@ export const AppSettingsModal = ({ onSuccess, onClose }: Props) => {
 	const handleSubmit = async (formData) => {
 		const currentAppType = getAppType();
 
-		// Trigger relaunch if app type or Online API URL changed
+		// The API reads its settings when it starts, so relaunch if any changed
 		const shouldRelaunch =
 			formData.appType !== currentAppType ||
-			formData.onlineApiUrl !== onlineApiUrl;
+			formData.onlineApiUrl !== onlineApiUrl ||
+			formData.onlineApiKey !== onlineApiKey;
 
 		localStorage.setItem(APP_APP_TYPE_KEY, formData.appType);
 		localStorage.setItem(
@@ -112,6 +121,7 @@ export const AppSettingsModal = ({ onSuccess, onClose }: Props) => {
 		localStorage.setItem(APP_ONLINE_BRANCH_ID_KEY, formData.branchId);
 		localStorage.setItem(APP_LOCAL_API_URL_KEY, formData.localApiUrl);
 		localStorage.setItem(APP_ONLINE_API_URL_KEY, formData.onlineApiUrl);
+		localStorage.setItem(APP_ONLINE_API_KEY_KEY, formData.onlineApiKey);
 		localStorage.setItem(
 			APP_RECEIPT_PRINTER_FONT_FAMILY,
 			formData.printerFontFamily,
@@ -142,6 +152,7 @@ export const AppSettingsModal = ({ onSuccess, onClose }: Props) => {
 					appType: formData.appType,
 					config: {
 						ONLINE_API_URL: formData.onlineApiUrl,
+						ONLINE_API_KEY: formData.onlineApiKey,
 					},
 				});
 			} catch (e) {
@@ -179,6 +190,7 @@ export const AppSettingsModal = ({ onSuccess, onClose }: Props) => {
 					branchId={getOnlineBranchId()}
 					headOfficeType={getHeadOfficeType()}
 					localApiUrl={localApiUrl}
+					onlineApiKey={onlineApiKey}
 					onlineApiUrl={onlineApiUrl}
 					printerFontFamily={getAppReceiptPrinterFontFamily()}
 					printerFontSize={getAppReceiptPrinterFontSize()}

@@ -21,6 +21,7 @@ import qz from 'qz-tray';
 import React, { useCallback, useEffect, useState } from 'react';
 import * as Yup from 'yup';
 import { FieldError, Label } from '../../elements';
+import { RemoteAccess } from './RemoteAccess';
 
 interface Props {
 	appType: string;
@@ -28,6 +29,7 @@ interface Props {
 	headOfficeType: number;
 	startNgrok: boolean;
 	localApiUrl: string;
+	onlineApiKey: string;
 	onlineApiUrl: string;
 	printerFontFamily: string;
 	printerFontSize: string;
@@ -52,6 +54,7 @@ export const AppSettingsForm = ({
 	startNgrok,
 	localApiUrl,
 	onClose,
+	onlineApiKey,
 	onlineApiUrl,
 	onSubmit,
 	printerFontFamily,
@@ -82,6 +85,7 @@ export const AppSettingsForm = ({
 				startNgrok: startNgrok || false,
 				branchId: branchId || '',
 				localApiUrl: localApiUrl || '',
+				onlineApiKey: onlineApiKey || '',
 				onlineApiUrl: onlineApiUrl || '',
 				printerFontFamily,
 				printerFontSize: Number(printerFontSize),
@@ -99,6 +103,7 @@ export const AppSettingsForm = ({
 					then: Yup.number().required().label('Head Office Type'),
 				}),
 				localApiUrl: Yup.string().required().label('Local API URL').trim(),
+				onlineApiKey: Yup.string().label('Head Office Key').trim(),
 				onlineApiUrl: Yup.string().required().label('Online API URL').trim(),
 				printerName: Yup.string().label('Printer Name'),
 				printingType: Yup.string().label('Printing Type'),
@@ -124,6 +129,7 @@ export const AppSettingsForm = ({
 			headOfficeType,
 			startNgrok,
 			localApiUrl,
+			onlineApiKey,
 			onlineApiUrl,
 			printerFontFamily,
 			printerFontSize,
@@ -143,6 +149,7 @@ export const AppSettingsForm = ({
 			onSubmit={(values) => {
 				onSubmit({
 					...values,
+					onlineApiKey: values.onlineApiKey.trim(),
 					branchId:
 						values.appType === appTypes.HEAD_OFFICE
 							? undefined
@@ -250,6 +257,35 @@ export const AppSettingsForm = ({
 								/>
 							)}
 						</Col>
+
+						{(values.appType === appTypes.BACK_OFFICE ||
+							values.headOfficeType === headOfficeTypes.NOT_MAIN) && (
+							<Col span={24}>
+								<Label label="Head Office Key" spacing />
+								<Input.Password
+									autoComplete="off"
+									name="onlineApiKey"
+									placeholder="Copy it from App Settings on the main Head Office PC"
+									value={values['onlineApiKey']}
+									onChange={(e) => {
+										setFieldValue('onlineApiKey', e.target.value);
+									}}
+								/>
+								{values.onlineApiKey.trim() !== onlineApiKey && (
+									<Alert
+										className="mt-1"
+										message="App will relaunch after saving app settings."
+										type="info"
+										showIcon
+									/>
+								)}
+							</Col>
+						)}
+
+						{values.appType === appTypes.HEAD_OFFICE &&
+							values.headOfficeType === headOfficeTypes.MAIN && (
+								<RemoteAccess />
+							)}
 
 						{values.appType === appTypes.HEAD_OFFICE && (
 							<Col span={24}>

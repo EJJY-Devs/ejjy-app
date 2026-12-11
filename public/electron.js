@@ -203,9 +203,12 @@ function getDefaultBackendConfig(appType) {
 	return {
 		SECRET_KEY: '@26!xtf&^xr@p$$x%7zwj9j-k)(k7-!0z_@_-sc!t13js1pwum',
 		DEBUG: false,
-		STATUS: 'online',
+		// A Back Office only uploads its records to Head Office when it is
+		// 'offline'
+		STATUS: appType === appTypes.BACK_OFFICE ? 'offline' : 'online',
 		IS_ONLINE_WEB_SERVER: false,
 		ONLINE_API_URL: 'http://localhost:8002/v1',
+		ONLINE_API_KEY: '',
 		DB_NAME: '',
 		DB_USER: '',
 		DB_PASSWORD: '',
@@ -263,11 +266,58 @@ function updateBackendConfig(appType, updates = {}) {
 			typeof updates.ONLINE_API_URL === 'string'
 				? updates.ONLINE_API_URL
 				: currentConfig.ONLINE_API_URL,
+		ONLINE_API_KEY:
+			typeof updates.ONLINE_API_KEY === 'string'
+				? updates.ONLINE_API_KEY
+				: currentConfig.ONLINE_API_KEY,
 	};
 	delete mergedConfig.BRANCH_SERVER_URL;
 
 	writeBackendConfig(configPath, mergedConfig);
 	return mergedConfig;
+}
+
+// The main Head Office API makes these files. See api/backend/remote_access.
+function getRemoteAccessPath(fileName) {
+	const dir = isDev
+		? path.join(app.getPath('home'), '.ejjy-dev')
+		: path.join(app.getPath('appData'), getAppDataDir(appTypes.HEAD_OFFICE));
+	return path.join(dir, fileName);
+}
+
+function getRemoteAccess() {
+	const access = readBackendConfig(getRemoteAccessPath('remote-access.json'));
+	if (!access) {
+		return null;
+	}
+
+	const callers = readBackendConfig(
+		getRemoteAccessPath('remote-access-callers.json'),
+	);
+	return {
+		key: access.key,
+		mode: access.mode,
+		callers: Array.isArray(callers) ? callers : [],
+	};
+}
+
+function setRemoteAccessMode(mode) {
+	if (!['watch', 'require'].includes(mode)) {
+		throw new Error(`Unknown remote access mode: ${mode}`);
+	}
+
+	const accessPath = getRemoteAccessPath('remote-access.json');
+	const access = readBackendConfig(accessPath);
+	if (!access) {
+		throw new Error('remote-access.json cannot be read');
+	}
+
+	// Write a copy first, so a power cut cannot leave half a file: the key in
+	// it is also entered on every other PC.
+	const temporaryPath = `${accessPath}.tmp`;
+	fs.writeFileSync(temporaryPath, JSON.stringify({ ...access, mode }, null, 2));
+	fs.renameSync(temporaryPath, accessPath);
+	return getRemoteAccess();
 }
 
 function isBackendConfigSetupRequired(appType) {
@@ -632,6 +682,12 @@ function initStore() {
 			const selectedAppType = requestedAppType || store.get('appType');
 			return updateBackendConfig(selectedAppType, config);
 		},
+	);
+
+	ipcMain.handle('getRemoteAccess', () => getRemoteAccess());
+
+	ipcMain.handle('setRemoteAccessMode', (event, mode) =>
+		setRemoteAccessMode(mode),
 	);
 
 	ipcMain.handle('isBackendConfigSetupRequired', (event, requestedAppType) => {
